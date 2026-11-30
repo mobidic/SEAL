@@ -89,7 +89,6 @@ function addHPOWithSweetAlert(sampleId, id) {
         url: `/api/hpos?id=${encodeURIComponent(id)}&exclude_sample_id=${sampleId}`,
         method: 'GET',
         success: function(hpos) {
-            console.log(JSON.stringify(hpos))
             const existingHpo = hpos.find(hpo =>
                 hpo.id == id
             );
@@ -106,9 +105,6 @@ function addHPOWithSweetAlert(sampleId, id) {
 }
 
 function addHPOToSample(sampleId, hpo) {
-    console.log(hpo)
-    console.log(hpo.id)
-    console.log(JSON.stringify({ hpo_id: hpo.id }))
     $.ajax({
         url: `/api/sample/${sampleId}/hpos`,
         method: 'POST',
