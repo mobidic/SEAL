@@ -821,6 +821,20 @@ function BaseConditionsFilterSelect(values_options, condition="==", sort=true) {
                 return ! v.includes(comparison[0]);
             }
             break;
+        case "!empty":
+            conditionName ="Not Empty"
+            search = function (value) {
+                return value!="";
+            }
+            init = function(a){a.s.dt.one("draw.dtsb",function(){a.s.topGroup.trigger("dtsb-redrawLogic")})}
+            break;
+        case "empty":
+            conditionName ="Empty"
+            search = function (value) {
+                return value=="";
+            }
+            init = function(a){a.s.dt.one("draw.dtsb",function(){a.s.topGroup.trigger("dtsb-redrawLogic")})}
+            break;
         case "isTrue":
             conditionName = "Is True";
             search = function (value) {
@@ -861,6 +875,12 @@ function BaseConditionsFilterSelect(values_options, condition="==", sort=true) {
             if (condition === "isFalse") {
                 return ["isFalse"]; 
             }
+            if (condition === "empty") {
+                return ["empty"]; 
+            }
+            if (condition === "!empty") {
+                return ["!empty"]; 
+            }
             let values = [];
 
             for (let element of el) {
@@ -874,7 +894,7 @@ function BaseConditionsFilterSelect(values_options, condition="==", sort=true) {
         },
         isInputValid: function (el, that) {
             // "isTrue" and "isFalse" : no need of values
-            if (condition === "isTrue" || condition === "isFalse") {
+            if (condition === "isTrue" || condition === "isFalse" || condition === "empty" || condition === "!empty") {
                 return true;
             }
             // If no options have been selected, or one has but it has no value then do not include the criteria
@@ -896,8 +916,10 @@ function BaseConditionsFilterSelect(values_options, condition="==", sort=true) {
         // Add a function to handle condition changes
         conditionChange: function(newCondition) {
             // When changing between no-value conditions, we need to trigger an update
-            if ((condition === "isTrue" || condition === "isFalse") &&
-                (newCondition === "isTrue" || newCondition === "isFalse")) {
+            if (((condition === "isTrue" || condition === "isFalse") &&
+                (newCondition === "isTrue" || newCondition === "isFalse")) ||
+                ((condition === "empty" || condition === "!empty") &&
+                    (newCondition === "empty" || newCondition === "!empty")) ){
                 return true; // Indicate that an update is needed
             }
             return false;
@@ -1061,7 +1083,7 @@ $(document).ready(function() {
                                 impact: conditionsFilter(Object.keys(impact_dict).reduce((acc, curr) => {acc[curr] = curr;return acc;}, {}), ["==", "!="]),
                                 clinvar: conditionsFilter(class_clinvar.reduce((acc, curr) => {acc[curr] = curr;return acc;}, {}), ["==", "!="]),
                                 CLNREVSTAT: conditionsFilter(Object.keys(clinvar_stars).reduce((acc, curr) => {acc[curr] = `${curr} ${clinvar_stars[curr]}/4`;return acc;}, {}), ["==", "!="], false),
-                                inheritances:  conditionsFilter(phenotypes, ["contains", "!contains"]),
+                                inheritances:  conditionsFilter(phenotypes, ["contains", "!contains", "empty", "!empty"]),
                                 class_seal:  conditionsFilter(class_variant_export, ["==", "!="]),
                                 num: {"=":null, "!=": null},
                                 reported:  conditionsFilter(reported_v, ["isTrue", "isFalse"]),
