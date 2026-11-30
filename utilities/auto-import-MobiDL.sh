@@ -19,8 +19,7 @@ declare -A panel_callers=(
 )
 
 
-scan_interval=3600   # scan 1 per hour
-min_age=120 # cram stable
+min_age=3000 # cram stable
 
 # -------------------------------------------------------------
 build_basejson() {
@@ -114,9 +113,6 @@ mkdir -p "$(dirname "$state_file")" "$(dirname "$log_file")" "$path_token"
 touch "$state_file"
 
 log "=== SEAL auto-import MobiDL ==="
-while true; do
-    log "=== SCAN START ==="
-    scan
-    log "=== SCAN END ==="
-    sleep "$scan_interval"
-done
+log "=== SCAN START ==="
+scan
+log "=== SCAN END ==="
