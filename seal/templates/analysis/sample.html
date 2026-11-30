@@ -1340,6 +1340,39 @@
                 id: "visible-splice",
                 data: "annotations",
                 className: 'w3-border-right',
+                myTitleFn: (data) => {
+                        if (!data) return "<i>NA</i>";
+
+                        const alt = parseFloat(data.MaxEntScan_alt || 0).toFixed(2);
+                        const ref = parseFloat(data.MaxEntScan_ref || 0).toFixed(2);
+                        const mes_var = (((alt - ref) / Math.abs(ref)) * 100).toFixed(2);
+
+                        const mes = isNaN(mes_var) ? "NA" : `${mes_var} (${ref}|${alt})`;
+
+                        // SpliceAI processing
+                        const spliceai_types = ["AG", "AL", "DG", "DL"];
+                        const spliceai = {};
+
+                        spliceai_types.forEach(i => {
+                            const v = parseFloat(data[`SpliceAI_pred_DS_${i}`]);
+                            if (isNaN(v)) return;
+
+                            if (!(v in spliceai)) spliceai[v] = [];
+                            spliceai[v].push(i);
+                        });
+
+                        const spliceai_scores = Object.keys(spliceai)
+                            .map(Number)
+                            .sort((a, b) => b - a);
+
+                        const spliceAI = spliceai_scores.length > 0
+                            ? spliceai_scores.map((i, index) => {
+                                return `${index > 0 ? " | " : ""}${i} ${spliceai[i].join(',')}`;
+                            }).join('')
+                            : "NA";
+
+                        return `MaxEntScan: ${mes}\nSplice AI: ${spliceAI}`;
+                },
                 renderConfig: {
                     default: (data) => {
                         if (!data) return null;
@@ -1436,18 +1469,23 @@
                 data: null,
                 className: 'w3-border-right',
                 myTitleFn: (data) => {
-                    if (data.annotations?.missensesMean == null) return null;
+                        if (data.missenses_max == null) return "NA";
 
-                    const value = parseFloat(data.annotations.missensesMean);
-                    const array = MISSENSES
-                        .map(i => parseFloat(data.annotations[i]))
-                        .filter(x => !isNaN(x));
+                        if (data.annotations?.missensesMean != null) {
+                            const value = parseFloat(data.annotations.missensesMean);
 
-                    const n = array.length;
-                    const stdev = n > 0 ? Math.sqrt(array.map(x => Math.pow(x - value, 2)).reduce((a, b) => a + b, 0) / n) : 0;
-                    const cv = stdev / value;
+                            const array = MISSENSES
+                                .map(i => parseFloat(data.annotations[i]))
+                                .filter(x => !isNaN(x));
 
-                    return `${value.toFixed(4)}\nstdev: ${stdev.toFixed(2)}\ncv: ${cv.toFixed(2)}`;
+                            const n = array.length;
+                            const stdev = n > 0 ? parseFloat(Math.sqrt(array.map(x => Math.pow(x - value, 2)).reduce((a, b) => a + b, 0) / n)).toFixed(4) : 0;
+                            const cv = parseFloat(stdev / value).toFixed(4);
+
+                            return `${value.toFixed(4)}\nstdev: ${stdev} (cv: ${cv})\nMaximum value (regardless the transcript): ${data.missenses_max.toFixed(4)}`;
+                        }
+
+                        return `NA\nMax: ${data.missenses_max.toFixed(4)}`;
                 },
                 renderConfig: {
                     default: (data) => data.missenses_max != null ? parseFloat(data.missenses_max).toFixed(4) : null,
