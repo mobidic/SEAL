@@ -9,10 +9,12 @@
 ### 🛠️ Improvements
 
 - **Maintenance mode**: Replaced the process-local app.config["MAINTENANCE"] flag used by update_clinvar with a shared static/temp/.maintenance file, following the same approach as the VCF import lock file. The MAINTENANCE: true configuration option remains supported.
+- **Filtering**: custom filtering on datatables could be "empty" and "!empty"
 
 ### 🐞 Hot-Fixes
 
 - **Standalone scheduler**: Moved scheduled jobs out of the web application into a dedicated scheduler.py process, preventing duplicate job execution across workers (Gunicorn). Added job listing (--list), verbose logging (-v), graceful shutdown, and proper Flask application context and database session management.
+- **Show Title datables cell**: Title hovering was deleted during migration on 1.2.0 
 
 ## v1.2.0 - 2026-11-24
 
