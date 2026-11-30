@@ -1021,6 +1021,19 @@ $(document).ready(function() {
             left:2,
             right:2
         },
+        'createdRow': function (row, data, rowIndex) {
+            // Per-cell function to do whatever needed with cells
+            $.each($('td', row), function (colIndex) {
+                // For example, adding data-* attributes to the cell
+                if (dt_table[colIndex]["mytitle"]) {
+                    d2 = data;
+                    if (dt_table[colIndex]["data"]) {
+                        d2 = getValueFromHash(data, dt_table[colIndex]["data"]);
+                    }
+                    $(this).attr('title', dt_table[colIndex]["mytitle"](d2));
+                };
+            });
+        },
         'rowCallback': function (row, data) {
             $(row).css('opacity', data.hide ? '0.3' : '1');
         },
