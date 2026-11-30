@@ -10,6 +10,7 @@
 
 - **Maintenance mode**: Replaced the process-local app.config["MAINTENANCE"] flag used by update_clinvar with a shared static/temp/.maintenance file, following the same approach as the VCF import lock file. The MAINTENANCE: true configuration option remains supported.
 - **Filtering**: custom filtering on datatables could be "empty" and "!empty"
+- **auto-import**: cronify auto-import
 
 ### 🐞 Hot-Fixes
 
