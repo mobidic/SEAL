@@ -27,7 +27,7 @@ import random
 import subprocess
 import urllib.request
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from anacore import annotVcf
 
@@ -760,12 +760,11 @@ def check_clinvar(genome=config["GENOME"]):
     path_clinvar=Path(app.root_path).joinpath(f'static/temp/clinvar/{genome}/')
     base_url = f'https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_{genome[:3].upper()}{genome[3:]}/'
     
-    d = datetime.today().strftime('%Y%m%d')
-    dates = list(range(int(d)-8,int(d)+1))
-    dates.reverse()
+    d = datetime.today()
 
-    for version in dates:
-        if Clinvar.query.get(int(version)):
+    for delta in range(0,7):
+        version = int((d - timedelta(days=delta)).strftime('%Y%m%d'))
+        if Clinvar.query.get(version):
             app.logger.debug(f"ClinVar Version : '{version}' already updated ")
             break
         try:
