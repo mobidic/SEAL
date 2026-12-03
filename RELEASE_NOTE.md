@@ -16,6 +16,7 @@
 
 - **Standalone scheduler**: Moved scheduled jobs out of the web application into a dedicated scheduler.py process, preventing duplicate job execution across workers (Gunicorn). Added job listing (--list), verbose logging (-v), graceful shutdown, and proper Flask application context and database session management.
 - **Show Title datables cell**: Title hovering was deleted during migration on 1.2.0 
+- **Sheduler delta days**: using datetime deltadays to switch days (prevent month change : 99 value)
 
 ## v1.2.0 - 2026-11-24
 
